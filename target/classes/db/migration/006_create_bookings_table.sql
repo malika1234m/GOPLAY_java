@@ -1,0 +1,26 @@
+-- Create bookings table
+CREATE TABLE IF NOT EXISTS bookings (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    ground_id BIGINT,
+    coach_id BIGINT,
+    booking_type ENUM('ground', 'coach') NOT NULL,
+    booking_date DATE NOT NULL,
+    time_slot VARCHAR(50) NOT NULL,
+    duration INT NOT NULL COMMENT 'Duration in hours',
+    total_amount DECIMAL(10,2) NOT NULL,
+    status ENUM('pending', 'confirmed', 'cancelled', 'completed', 'rejected') DEFAULT 'pending',
+    payment_status ENUM('pending', 'paid', 'refunded', 'failed') DEFAULT 'pending',
+    payment_id BIGINT,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (ground_id) REFERENCES grounds(id) ON DELETE CASCADE,
+    FOREIGN KEY (coach_id) REFERENCES coaches(id) ON DELETE CASCADE,
+    INDEX idx_user_id (user_id),
+    INDEX idx_ground_id (ground_id),
+    INDEX idx_coach_id (coach_id),
+    INDEX idx_booking_date (booking_date),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
