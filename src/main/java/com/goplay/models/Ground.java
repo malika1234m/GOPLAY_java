@@ -16,14 +16,19 @@ public class Ground extends BaseModel {
     private Long ownerId;
     private String name;
     private String description;
-    private String sportType;
+    private Integer sportCategoryId;
     private String address;
     private String city;
     private String state;
-    private String zipCode;
-    private Double pricePerHour;
+    private String postalCode;
+    private String country;
+    private Double latitude;
+    private Double longitude;
+    private Double hourlyRate;
+    private Integer capacity;
     private String amenities;
     private String images;
+    private String rules;
     private Double rating;
     private Integer totalReviews;
     private String status;
@@ -32,7 +37,7 @@ public class Ground extends BaseModel {
 
     @Override
     protected String getTableName() {
-        return "grounds";
+        return "sports_facilities";
     }
 
     // Getters and Setters
@@ -48,8 +53,8 @@ public class Ground extends BaseModel {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
-    public String getSportType() { return sportType; }
-    public void setSportType(String sportType) { this.sportType = sportType; }
+    public Integer getSportCategoryId() { return sportCategoryId; }
+    public void setSportCategoryId(Integer sportCategoryId) { this.sportCategoryId = sportCategoryId; }
 
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
@@ -60,17 +65,32 @@ public class Ground extends BaseModel {
     public String getState() { return state; }
     public void setState(String state) { this.state = state; }
 
-    public String getZipCode() { return zipCode; }
-    public void setZipCode(String zipCode) { this.zipCode = zipCode; }
+    public String getPostalCode() { return postalCode; }
+    public void setPostalCode(String postalCode) { this.postalCode = postalCode; }
 
-    public Double getPricePerHour() { return pricePerHour; }
-    public void setPricePerHour(Double pricePerHour) { this.pricePerHour = pricePerHour; }
+    public String getCountry() { return country; }
+    public void setCountry(String country) { this.country = country; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
+
+    public Double getHourlyRate() { return hourlyRate; }
+    public void setHourlyRate(Double hourlyRate) { this.hourlyRate = hourlyRate; }
+
+    public Integer getCapacity() { return capacity; }
+    public void setCapacity(Integer capacity) { this.capacity = capacity; }
 
     public String getAmenities() { return amenities; }
     public void setAmenities(String amenities) { this.amenities = amenities; }
 
     public String getImages() { return images; }
     public void setImages(String images) { this.images = images; }
+
+    public String getRules() { return rules; }
+    public void setRules(String rules) { this.rules = rules; }
 
     public Double getRating() { return rating; }
     public void setRating(Double rating) { this.rating = rating; }
@@ -91,22 +111,22 @@ public class Ground extends BaseModel {
      * Create a new ground
      */
     public long create() throws SQLException {
-        String query = "INSERT INTO grounds (owner_id, name, description, sport_type, address, city, state, " +
-                      "zip_code, price_per_hour, amenities, images, status, created_at, updated_at) " +
-                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())";
-        return executeInsert(query, ownerId, name, description, sportType, address, city, state,
-                           zipCode, pricePerHour, amenities, images, status);
+        String query = "INSERT INTO sports_facilities (owner_id, name, description, sport_category_id, address, city, state, " +
+                      "postal_code, country, latitude, longitude, hourly_rate, capacity, amenities, images, rules, status) " +
+                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        return executeInsert(query, ownerId, name, description, sportCategoryId, address, city, state,
+                           postalCode, country, latitude, longitude, hourlyRate, capacity, amenities, images, rules, status);
     }
 
     /**
      * Update ground information
      */
     public boolean update() throws SQLException {
-        String query = "UPDATE grounds SET name = ?, description = ?, sport_type = ?, address = ?, " +
-                      "city = ?, state = ?, zip_code = ?, price_per_hour = ?, amenities = ?, images = ?, " +
-                      "status = ?, updated_at = NOW() WHERE id = ?";
-        return executeUpdate(query, name, description, sportType, address, city, state, zipCode,
-                           pricePerHour, amenities, images, status, id) > 0;
+        String query = "UPDATE sports_facilities SET name = ?, description = ?, sport_category_id = ?, address = ?, " +
+                      "city = ?, state = ?, postal_code = ?, country = ?, latitude = ?, longitude = ?, hourly_rate = ?, " +
+                      "capacity = ?, amenities = ?, images = ?, rules = ?, status = ? WHERE id = ?";
+        return executeUpdate(query, name, description, sportCategoryId, address, city, state, postalCode,
+                           country, latitude, longitude, hourlyRate, capacity, amenities, images, rules, status, id) > 0;
     }
 
     /**
@@ -163,9 +183,9 @@ public class Ground extends BaseModel {
     /**
      * Get grounds by sport type
      */
-    public List<Ground> getBySportType(String sportType) throws SQLException {
+    public List<Ground> getBySportType(int sportCategoryId) throws SQLException {
         List<Ground> grounds = new ArrayList<>();
-        try (ResultSet rs = findWhere("sport_type = ? AND status = ?", sportType, "approved")) {
+        try (ResultSet rs = findWhere("sport_category_id = ? AND status = ?", sportCategoryId, "active")) {
             while (rs.next()) {
                 grounds.add(mapResultSetToGround(rs));
             }
@@ -178,7 +198,7 @@ public class Ground extends BaseModel {
      */
     public List<Ground> getByCity(String city) throws SQLException {
         List<Ground> grounds = new ArrayList<>();
-        try (ResultSet rs = findWhere("city = ? AND status = ?", city, "approved")) {
+        try (ResultSet rs = findWhere("city = ? AND status = ?", city, "active")) {
             while (rs.next()) {
                 grounds.add(mapResultSetToGround(rs));
             }
@@ -189,9 +209,9 @@ public class Ground extends BaseModel {
     /**
      * Search grounds
      */
-    public List<Ground> search(String searchTerm, String city, String sportType) throws SQLException {
+    public List<Ground> search(String searchTerm, String city, Integer sportCategoryId) throws SQLException {
         List<Ground> grounds = new ArrayList<>();
-        StringBuilder query = new StringBuilder("SELECT * FROM grounds WHERE status = 'approved'");
+        StringBuilder query = new StringBuilder("SELECT * FROM sports_facilities WHERE status = 'active'");
         List<Object> params = new ArrayList<>();
 
         if (searchTerm != null && !searchTerm.isEmpty()) {
@@ -206,9 +226,9 @@ public class Ground extends BaseModel {
             params.add(city);
         }
 
-        if (sportType != null && !sportType.isEmpty()) {
-            query.append(" AND sport_type = ?");
-            params.add(sportType);
+        if (sportCategoryId != null) {
+            query.append(" AND sport_category_id = ?");
+            params.add(sportCategoryId);
         }
 
         query.append(" ORDER BY rating DESC, total_reviews DESC");
@@ -226,7 +246,7 @@ public class Ground extends BaseModel {
      */
     public List<Ground> getTopRated(int limit) throws SQLException {
         List<Ground> grounds = new ArrayList<>();
-        String query = "SELECT * FROM grounds WHERE status = 'approved' " +
+        String query = "SELECT * FROM sports_facilities WHERE status = 'active' " +
                       "ORDER BY rating DESC, total_reviews DESC LIMIT ?";
         try (ResultSet rs = executeQuery(query, limit)) {
             while (rs.next()) {
@@ -240,23 +260,23 @@ public class Ground extends BaseModel {
      * Update ground rating
      */
     public boolean updateRating(long groundId, double newRating, int newTotalReviews) throws SQLException {
-        String query = "UPDATE grounds SET rating = ?, total_reviews = ?, updated_at = NOW() WHERE id = ?";
+        String query = "UPDATE sports_facilities SET rating = ?, total_reviews = ? WHERE id = ?";
         return executeUpdate(query, newRating, newTotalReviews, groundId) > 0;
     }
 
     /**
-     * Approve ground
+     * Activate ground
      */
-    public boolean approve(long id) throws SQLException {
-        String query = "UPDATE grounds SET status = 'approved', updated_at = NOW() WHERE id = ?";
+    public boolean activate(long id) throws SQLException {
+        String query = "UPDATE sports_facilities SET status = 'active' WHERE id = ?";
         return executeUpdate(query, id) > 0;
     }
 
     /**
-     * Reject ground
+     * Deactivate ground
      */
-    public boolean reject(long id) throws SQLException {
-        String query = "UPDATE grounds SET status = 'rejected', updated_at = NOW() WHERE id = ?";
+    public boolean deactivate(long id) throws SQLException {
+        String query = "UPDATE sports_facilities SET status = 'inactive' WHERE id = ?";
         return executeUpdate(query, id) > 0;
     }
 
@@ -269,14 +289,19 @@ public class Ground extends BaseModel {
         ground.setOwnerId(rs.getLong("owner_id"));
         ground.setName(rs.getString("name"));
         ground.setDescription(rs.getString("description"));
-        ground.setSportType(rs.getString("sport_type"));
+        ground.setSportCategoryId(rs.getInt("sport_category_id"));
         ground.setAddress(rs.getString("address"));
         ground.setCity(rs.getString("city"));
         ground.setState(rs.getString("state"));
-        ground.setZipCode(rs.getString("zip_code"));
-        ground.setPricePerHour(rs.getDouble("price_per_hour"));
+        ground.setPostalCode(rs.getString("postal_code"));
+        ground.setCountry(rs.getString("country"));
+        ground.setLatitude(rs.getObject("latitude") != null ? rs.getDouble("latitude") : null);
+        ground.setLongitude(rs.getObject("longitude") != null ? rs.getDouble("longitude") : null);
+        ground.setHourlyRate(rs.getDouble("hourly_rate"));
+        ground.setCapacity(rs.getObject("capacity") != null ? rs.getInt("capacity") : null);
         ground.setAmenities(rs.getString("amenities"));
         ground.setImages(rs.getString("images"));
+        ground.setRules(rs.getString("rules"));
         ground.setRating(rs.getDouble("rating"));
         ground.setTotalReviews(rs.getInt("total_reviews"));
         ground.setStatus(rs.getString("status"));

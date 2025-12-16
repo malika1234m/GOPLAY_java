@@ -12,8 +12,11 @@
     <div class="auth-container">
         <div class="auth-card">
             <div class="auth-header">
-                <h1>Create Account</h1>
-                <p>Join GoPlay Sports Platform</p>
+                <div class="auth-logo">
+                    <img src="${pageContext.request.contextPath}/images/logo.jpeg" alt="GoPlay Logo">
+                </div>
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join GoPlay Sports Platform</p>
             </div>
 
             <form id="registerForm" class="auth-form">

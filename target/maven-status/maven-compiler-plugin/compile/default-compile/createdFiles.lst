@@ -10,5 +10,6 @@ com/goplay/controllers/HomeController$1.class
 com/goplay/models/Ground.class
 com/goplay/models/Product.class
 com/goplay/controllers/HomeController.class
+com/goplay/controllers/TestController.class
 com/goplay/models/User.class
 com/goplay/models/Booking.class

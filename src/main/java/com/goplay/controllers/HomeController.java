@@ -12,6 +12,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,20 +59,28 @@ public class HomeController extends HttpServlet {
     /**
      * Show home page with featured content
      */
-    private void showHome() throws ServletException, IOException, SQLException {
+    private void showHome() throws ServletException, IOException {
         Map<String, Object> data = new HashMap<>();
 
-        // Get featured coaches
-        List<Coach> topCoaches = coachModel.getTopRated(6);
-        data.put("featured_coaches", topCoaches);
+        try {
+            // Get featured coaches (handle empty results gracefully)
+            List<Coach> topCoaches = coachModel.getTopRated(6);
+            data.put("featured_coaches", topCoaches != null ? topCoaches : new ArrayList<Coach>());
 
-        // Get featured grounds
-        List<Ground> topGrounds = groundModel.getTopRated(6);
-        data.put("featured_grounds", topGrounds);
+            // Get featured grounds (handle empty results gracefully)
+            List<Ground> topGrounds = groundModel.getTopRated(6);
+            data.put("featured_grounds", topGrounds != null ? topGrounds : new ArrayList<Ground>());
 
-        // Get featured products
-        List<Product> topProducts = productModel.getTopSelling(6);
-        data.put("featured_products", topProducts);
+            // Get featured products (handle empty results gracefully)
+            List<Product> topProducts = productModel.getTopSelling(6);
+            data.put("featured_products", topProducts != null ? topProducts : new ArrayList<Product>());
+        } catch (SQLException e) {
+            // Log the error but don't crash the page
+            e.printStackTrace();
+            data.put("featured_coaches", new ArrayList<Coach>());
+            data.put("featured_grounds", new ArrayList<Ground>());
+            data.put("featured_products", new ArrayList<Product>());
+        }
 
         // Get current user info if authenticated
         if (baseController.isAuthenticated()) {

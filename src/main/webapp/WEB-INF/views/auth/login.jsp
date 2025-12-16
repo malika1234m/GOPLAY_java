@@ -12,8 +12,11 @@
     <div class="auth-container">
         <div class="auth-card">
             <div class="auth-header">
-                <h1>Welcome Back</h1>
-                <p>Login to your GoPlay account</p>
+                <div class="auth-logo">
+                    <img src="${pageContext.request.contextPath}/images/logo.jpeg" alt="GoPlay Logo">
+                </div>
+                <h1 class="auth-title">Welcome Back</h1>
+                <p class="auth-subtitle">Login to your GoPlay account</p>
             </div>
 
             <form id="loginForm" class="auth-form">

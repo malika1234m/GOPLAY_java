@@ -14,14 +14,17 @@ import java.util.List;
 public class Coach extends BaseModel {
     private Long id;
     private Long userId;
-    private String specialization;
+    private Integer sportCategoryId;
+    private Integer experienceYears;
+    private Double hourlyRate;
     private String bio;
-    private Integer experience;
+    private String specializations;
     private String certifications;
     private Double rating;
     private Integer totalReviews;
-    private Double hourlyRate;
-    private String availability;
+    private Integer totalSessions;
+    private String availabilitySchedule;
+    private String location;
     private String status;
     private Timestamp createdAt;
     private Timestamp updatedAt;
@@ -38,14 +41,20 @@ public class Coach extends BaseModel {
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
 
-    public String getSpecialization() { return specialization; }
-    public void setSpecialization(String specialization) { this.specialization = specialization; }
+    public Integer getSportCategoryId() { return sportCategoryId; }
+    public void setSportCategoryId(Integer sportCategoryId) { this.sportCategoryId = sportCategoryId; }
+
+    public Integer getExperienceYears() { return experienceYears; }
+    public void setExperienceYears(Integer experienceYears) { this.experienceYears = experienceYears; }
+
+    public Double getHourlyRate() { return hourlyRate; }
+    public void setHourlyRate(Double hourlyRate) { this.hourlyRate = hourlyRate; }
 
     public String getBio() { return bio; }
     public void setBio(String bio) { this.bio = bio; }
 
-    public Integer getExperience() { return experience; }
-    public void setExperience(Integer experience) { this.experience = experience; }
+    public String getSpecializations() { return specializations; }
+    public void setSpecializations(String specializations) { this.specializations = specializations; }
 
     public String getCertifications() { return certifications; }
     public void setCertifications(String certifications) { this.certifications = certifications; }
@@ -56,11 +65,14 @@ public class Coach extends BaseModel {
     public Integer getTotalReviews() { return totalReviews; }
     public void setTotalReviews(Integer totalReviews) { this.totalReviews = totalReviews; }
 
-    public Double getHourlyRate() { return hourlyRate; }
-    public void setHourlyRate(Double hourlyRate) { this.hourlyRate = hourlyRate; }
+    public Integer getTotalSessions() { return totalSessions; }
+    public void setTotalSessions(Integer totalSessions) { this.totalSessions = totalSessions; }
 
-    public String getAvailability() { return availability; }
-    public void setAvailability(String availability) { this.availability = availability; }
+    public String getAvailabilitySchedule() { return availabilitySchedule; }
+    public void setAvailabilitySchedule(String availabilitySchedule) { this.availabilitySchedule = availabilitySchedule; }
+
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
@@ -75,19 +87,21 @@ public class Coach extends BaseModel {
      * Create a new coach
      */
     public long create() throws SQLException {
-        String query = "INSERT INTO coaches (user_id, specialization, bio, experience, certifications, " +
-                      "hourly_rate, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())";
-        return executeInsert(query, userId, specialization, bio, experience, certifications, hourlyRate, status);
+        String query = "INSERT INTO coaches (user_id, sport_category_id, experience_years, hourly_rate, bio, " +
+                      "specializations, certifications, availability_schedule, location, status) " +
+                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        return executeInsert(query, userId, sportCategoryId, experienceYears, hourlyRate, bio,
+                           specializations, certifications, availabilitySchedule, location, status);
     }
 
     /**
      * Update coach information
      */
     public boolean update() throws SQLException {
-        String query = "UPDATE coaches SET specialization = ?, bio = ?, experience = ?, certifications = ?, " +
-                      "hourly_rate = ?, availability = ?, status = ?, updated_at = NOW() WHERE id = ?";
-        return executeUpdate(query, specialization, bio, experience, certifications, hourlyRate,
-                           availability, status, id) > 0;
+        String query = "UPDATE coaches SET sport_category_id = ?, experience_years = ?, hourly_rate = ?, bio = ?, " +
+                      "specializations = ?, certifications = ?, availability_schedule = ?, location = ?, status = ? WHERE id = ?";
+        return executeUpdate(query, sportCategoryId, experienceYears, hourlyRate, bio, specializations,
+                           certifications, availabilitySchedule, location, status, id) > 0;
     }
 
     /**
@@ -128,11 +142,11 @@ public class Coach extends BaseModel {
     }
 
     /**
-     * Get approved coaches
+     * Get active coaches
      */
     public List<Coach> getApproved() throws SQLException {
         List<Coach> coaches = new ArrayList<>();
-        try (ResultSet rs = findWhere("status = ?", "approved")) {
+        try (ResultSet rs = findWhere("status = ?", "active")) {
             while (rs.next()) {
                 coaches.add(mapResultSetToCoach(rs));
             }
@@ -141,11 +155,11 @@ public class Coach extends BaseModel {
     }
 
     /**
-     * Get coaches by specialization
+     * Get coaches by sport category
      */
-    public List<Coach> getBySpecialization(String specialization) throws SQLException {
+    public List<Coach> getBySportCategory(int sportCategoryId) throws SQLException {
         List<Coach> coaches = new ArrayList<>();
-        try (ResultSet rs = findWhere("specialization = ? AND status = ?", specialization, "approved")) {
+        try (ResultSet rs = findWhere("sport_category_id = ? AND status = ?", sportCategoryId, "active")) {
             while (rs.next()) {
                 coaches.add(mapResultSetToCoach(rs));
             }
@@ -158,7 +172,7 @@ public class Coach extends BaseModel {
      */
     public List<Coach> getTopRated(int limit) throws SQLException {
         List<Coach> coaches = new ArrayList<>();
-        String query = "SELECT * FROM coaches WHERE status = 'approved' ORDER BY rating DESC, total_reviews DESC LIMIT ?";
+        String query = "SELECT * FROM coaches WHERE status = 'active' ORDER BY rating DESC, total_reviews DESC LIMIT ?";
         try (ResultSet rs = executeQuery(query, limit)) {
             while (rs.next()) {
                 coaches.add(mapResultSetToCoach(rs));
@@ -174,8 +188,8 @@ public class Coach extends BaseModel {
         List<Coach> coaches = new ArrayList<>();
         String query = "SELECT c.* FROM coaches c " +
                       "JOIN users u ON c.user_id = u.id " +
-                      "WHERE (u.full_name LIKE ? OR c.specialization LIKE ? OR c.bio LIKE ?) " +
-                      "AND c.status = 'approved'";
+                      "WHERE (u.full_name LIKE ? OR c.specializations LIKE ? OR c.bio LIKE ?) " +
+                      "AND c.status = 'active'";
         String pattern = "%" + searchTerm + "%";
         try (ResultSet rs = executeQuery(query, pattern, pattern, pattern)) {
             while (rs.next()) {
@@ -189,23 +203,23 @@ public class Coach extends BaseModel {
      * Update coach rating
      */
     public boolean updateRating(long coachId, double newRating, int newTotalReviews) throws SQLException {
-        String query = "UPDATE coaches SET rating = ?, total_reviews = ?, updated_at = NOW() WHERE id = ?";
+        String query = "UPDATE coaches SET rating = ?, total_reviews = ? WHERE id = ?";
         return executeUpdate(query, newRating, newTotalReviews, coachId) > 0;
     }
 
     /**
-     * Approve coach
+     * Activate coach
      */
-    public boolean approve(long id) throws SQLException {
-        String query = "UPDATE coaches SET status = 'approved', updated_at = NOW() WHERE id = ?";
+    public boolean activate(long id) throws SQLException {
+        String query = "UPDATE coaches SET status = 'active' WHERE id = ?";
         return executeUpdate(query, id) > 0;
     }
 
     /**
-     * Reject coach
+     * Deactivate coach
      */
-    public boolean reject(long id) throws SQLException {
-        String query = "UPDATE coaches SET status = 'rejected', updated_at = NOW() WHERE id = ?";
+    public boolean deactivate(long id) throws SQLException {
+        String query = "UPDATE coaches SET status = 'inactive' WHERE id = ?";
         return executeUpdate(query, id) > 0;
     }
 
@@ -232,14 +246,17 @@ public class Coach extends BaseModel {
         Coach coach = new Coach();
         coach.setId(rs.getLong("id"));
         coach.setUserId(rs.getLong("user_id"));
-        coach.setSpecialization(rs.getString("specialization"));
+        coach.setSportCategoryId(rs.getInt("sport_category_id"));
+        coach.setExperienceYears(rs.getInt("experience_years"));
+        coach.setHourlyRate(rs.getDouble("hourly_rate"));
         coach.setBio(rs.getString("bio"));
-        coach.setExperience(rs.getInt("experience"));
+        coach.setSpecializations(rs.getString("specializations"));
         coach.setCertifications(rs.getString("certifications"));
         coach.setRating(rs.getDouble("rating"));
         coach.setTotalReviews(rs.getInt("total_reviews"));
-        coach.setHourlyRate(rs.getDouble("hourly_rate"));
-        coach.setAvailability(rs.getString("availability"));
+        coach.setTotalSessions(rs.getInt("total_sessions"));
+        coach.setAvailabilitySchedule(rs.getString("availability_schedule"));
+        coach.setLocation(rs.getString("location"));
         coach.setStatus(rs.getString("status"));
         coach.setCreatedAt(rs.getTimestamp("created_at"));
         coach.setUpdatedAt(rs.getTimestamp("updated_at"));

@@ -5,12 +5,12 @@
     <div class="container">
         <div class="navbar-brand">
             <a href="${pageContext.request.contextPath}/">
-                <img src="${pageContext.request.contextPath}/assets/images/logo.png" alt="GoPlay">
+                <span>⚽</span>
                 <span>GoPlay</span>
             </a>
         </div>
 
-        <ul class="navbar-menu">
+        <ul class="navbar-menu" id="navbarMenu">
             <li><a href="${pageContext.request.contextPath}/">Home</a></li>
             <li><a href="${pageContext.request.contextPath}/grounds">Grounds</a></li>
             <li><a href="${pageContext.request.contextPath}/coaches">Coaches</a></li>
@@ -41,6 +41,35 @@
                     <a href="${pageContext.request.contextPath}/auth/register" class="btn btn-primary">Register</a>
                 </c:otherwise>
             </c:choose>
+
+            <button class="navbar-toggle" id="navbarToggle" onclick="toggleNavbar()">
+                ☰
+            </button>
         </div>
     </div>
 </nav>
+
+<script>
+    function toggleNavbar() {
+        const menu = document.getElementById('navbarMenu');
+        menu.classList.toggle('active');
+    }
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function(event) {
+        const navbar = document.querySelector('.navbar');
+        const toggle = document.getElementById('navbarToggle');
+        const menu = document.getElementById('navbarMenu');
+
+        if (!navbar.contains(event.target)) {
+            menu.classList.remove('active');
+        }
+    });
+
+    // Close menu when clicking a link
+    document.querySelectorAll('.navbar-menu a').forEach(link => {
+        link.addEventListener('click', function() {
+            document.getElementById('navbarMenu').classList.remove('active');
+        });
+    });
+</script>

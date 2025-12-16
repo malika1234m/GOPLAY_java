@@ -1,0 +1,16 @@
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:08:19:24 +0530] "GET /goplay/auth/login HTTP/1.1" 200 2751 http-bio-8080-exec-8 148
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:08:19:24 +0530] "GET /goplay/css/auth.css HTTP/1.1" 200 7714 http-bio-8080-exec-8 18
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:08:19:27 +0530] "GET /goplay/auth/register HTTP/1.1" 200 3889 http-bio-8080-exec-1 20
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:08:20:29 +0530] "GET /goplay/shop HTTP/1.1" 404 5 http-bio-8080-exec-9 17
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:08:20:31 +0530] "GET /goplay/coaches HTTP/1.1" 404 5 http-bio-8080-exec-9 5
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:08:20:33 +0530] "GET /goplay/grounds HTTP/1.1" 404 5 http-bio-8080-exec-4 1
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:04:02 +0530] "GET /goplay/coaches HTTP/1.1" 404 5 http-bio-8080-exec-6 33
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:04:03 +0530] "GET /goplay/shop HTTP/1.1" 404 5 http-bio-8080-exec-10 3
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:04:04 +0530] "GET /goplay/about HTTP/1.1" 404 5 http-bio-8080-exec-10 9
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:04:05 +0530] "GET /goplay/coaches HTTP/1.1" 404 5 http-bio-8080-exec-10 1
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:04:05 +0530] "GET /goplay/grounds HTTP/1.1" 404 5 http-bio-8080-exec-10 3
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:04:11 +0530] "GET /goplay/auth/login HTTP/1.1" 200 2751 http-bio-8080-exec-4 16
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:04:11 +0530] "GET /goplay/css/auth.css HTTP/1.1" 304 - http-bio-8080-exec-4 5
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:04:19 +0530] "GET /goplay/auth/register HTTP/1.1" 200 3889 http-bio-8080-exec-3 5
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:04:58 +0530] "GET /goplay/auth/login HTTP/1.1" 200 2751 http-bio-8080-exec-10 7
+0:0:0:0:0:0:0:1 - - [11/Dec/2025:12:05:00 +0530] "GET /goplay/auth/register HTTP/1.1" 200 3889 http-bio-8080-exec-10 5
